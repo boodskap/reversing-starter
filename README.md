@@ -16,8 +16,10 @@ The small direction board:
 
 ![The direction board with its parts](docs/images/direction_board_assembled.png)
 
-> [!IMPORTANT]
-> This is a first prototype. The program compiles and is tested on a computer against a pretend panel with a moving gate, but nothing has been printed, wired or run on real boards or a real motor yet. Have someone qualified check the design, the circuit boards and the wiring before you use it.
+> [!NOTE]
+> This is an open-source prototype, shared for you to build, learn from and improve. The programs are tested on a computer, and trying them on real boards is the next step. Please review the design for your own needs and use it at your own discretion. If you build one, we'd love to hear how it goes.
+>
+> **This product works with mains power or safety. Have a qualified person check it before use, and don't rely on it as your only protection.**
 
 > [!CAUTION]
 > - **A motor that starts by itself can kill.** Only for motors where nobody can reach a moving part: guards closed, and a sign "This motor can start at any time without warning".
