@@ -307,6 +307,12 @@ int main() {
   // A clamp that is not plugged in is a fault, and doesn't stop the motor
   play({{0, [] { p.clampOff = true; }}, {11000, [] { go(1); }}, {30000, [] { CHECK(p.in[0]); CHECK(value(kSensorFault) == 1); CHECK(value(kCurrent) == -999); }}});
 
+  // A weak battery matters only without the 24 V
+  fakePower.USBREGSTATUS = 0;
+  CHECK(!supplied());
+  fakePower.USBREGSTATUS = 1;
+  CHECK(supplied());
+
   printf("%d checks of the sketch, %d failed\n", done, bad);
   return bad != 0;
 }

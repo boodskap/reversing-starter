@@ -40,6 +40,9 @@ struct Lock {
 // The converter's 5 V, or a USB cable
 bool mainsOn() { return NRF_POWER->USBREGSTATUS & POWER_USBREGSTATUS_VBUSDETECT_Msk; }
 
+// sensor_node.h asks: a weak battery must not make the unit report seldom or stop listening while the 24 V is there
+bool supplied() { return mainsOn(); }
+
 // ---------- The motor task ----------
 
 void motorTask(void*) {
