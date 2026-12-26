@@ -382,7 +382,7 @@ Start each test with R, T, V, E1 and E2 closed, M and M2 open. "Drop K1" means w
 | Name | Meaning |
 |---|---|
 | `running` | a contactor is in, or the clamp sees more than about 1 A although the contacts say off. **Missing while `mains_on` is 0**, or while the 24 V wire to the contacts is loose, because the unit can't see the contactors without its 24 V |
-| `direction` | 1 forward, -1 backward, 0 standing still. From the contactors' contacts, not from the motor |
+| `direction` | 1 forward, -1 backward, 0 standing still. From the contactors' contacts, not from the motor. Missing when `running` can't be known |
 | `at_end` | 1 the forward end is reached, -1 the backward end, 0 neither. Missing while both say so |
 | `remote_allowed` | the selector is on Remote |
 | `tripped` | the overload relay has tripped |

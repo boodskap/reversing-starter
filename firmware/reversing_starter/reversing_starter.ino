@@ -233,10 +233,10 @@ void measure(sensorlink::Report& report, float) {
   Lock lock;
   auto& v = report.values;
   const bool known = !contactsLost;
+  const bool sees = inputs.remote || ways.forwardIn || ways.backwardIn || !ways.forwardEnd || !ways.backwardEnd || inputs.supplyOk;
   if (known) {
     // Without its 24 V the unit sees every contact as open, and with the contacts' own 24 V wire off too. On
     // Local the motor may run all the same, so then nothing is said about it.
-    const bool sees = inputs.remote || ways.forwardIn || ways.backwardIn || !ways.forwardEnd || !ways.backwardEnd || inputs.supplyOk;
     if ((toldMains && sees) || control.running()) v.add(sensorlink::kRunning, control.running());
     if (toldMains) v.add(sensorlink::kRemoteAllowed, inputs.remote);
     // Without its 24 V the contacts say nothing about the motor's protection
@@ -250,7 +250,7 @@ void measure(sensorlink::Report& report, float) {
   v.add(sensorlink::kSensorFault, !known || (toldMains && inputs.supplyOk && bothEnds) || (clampWanted() && clampWrong));
   v.add(sensorlink::kMainsOn, toldMains);
   if (known && toldMains) {
-    v.add(sensorlink::kDirection, static_cast<int>(drive.runs()));
+    if (sees) v.add(sensorlink::kDirection, static_cast<int>(drive.runs()));
     if (!bothEnds) v.add(sensorlink::kAtEnd, ways.forwardEnd - ways.backwardEnd);
   }
   // A report holds twelve readings, so the run time and the number of starts are left out here

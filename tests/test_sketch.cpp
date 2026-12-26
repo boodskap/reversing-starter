@@ -279,7 +279,7 @@ int main() {
   play({{100, [] { p.remote = false; }}, {3000, [] { p.green[1] = true; }}, {3200, [] { p.green[1] = false; }}, {5000, [] { CHECK(p.in[1]); p.wireOff = true; p.amps = 0; }},
         {25000, [] { p.redButton = true; }}, {25500, [] { p.redButton = false; p.remote = true; p.wireOff = false; }}, {27000, [] { CHECK(!running()); CHECK(go(1).why == kBeforeReversing); }}});
   // With no motor running: the unit can't know, so it doesn't say "off"
-  play({{5000, [] { CHECK(value(kRunning) == 0); p.wireOff = true; }}, {9000, [] { CHECK(value(kRunning) == -999); CHECK(value(kMainsOn) == 1); p.wireOff = false; }}, {10000, [] { CHECK(value(kRunning) == 0); }}});
+  play({{5000, [] { CHECK(value(kRunning) == 0); p.wireOff = true; }}, {9000, [] { CHECK(value(kRunning) == -999); CHECK(value(kDirection) == -999); CHECK(value(kMainsOn) == 1); p.wireOff = false; }}, {10000, [] { CHECK(value(kRunning) == 0); }}});
   // For a moment only, while the motor runs: it stops, stays off, and nobody is told of a fault
   for (uint32_t ms : {20, 30, 50, 100, 300, 1000})
    for (int lag : {20, 80})
