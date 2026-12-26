@@ -1,5 +1,6 @@
 #include "motor_logic.h"
 #include <cstdio>
+#include <initializer_list>
 using namespace motor;
 static int bad = 0, done = 0;
 #define CHECK(x) (++done, (x) ? 0 : (++bad, printf("FAILED line %d: %s\n", __LINE__, #x)))
@@ -96,6 +97,23 @@ int main() {
   // A current that is measured a little late is no fault
   { Rig r; r.in.currentKnown = true; r.ready(); r.start(); r.in.currentMa = 9000; r.run(2000); r.stop(); r.run(400); CHECK(r.c.running());
     r.in.currentMa = 0; r.run(100); CHECK(!r.c.running()); r.run(10000); CHECK(!r.c.notObeyed()); CHECK(!r.c.waitsForReset()); }
+  // A 24 V wire in the panel comes loose: every contact reads open, or every one but a bridge at the unit's
+  // terminal V. Nobody has turned the selector, so the lock stays, also when it makes contact again
+  for (int bridge = 0; bridge < 2; ++bridge)
+    for (int ms : {900, 1100, 5000, 600000}) { Rig r; r.ready(); r.start(); r.run(2000); r.in.contact = false; r.ready(); CHECK(r.c.waitsForReset());
+      for (int n = 0; n < 3; ++n) {
+        r.in.remote = false; r.in.tripped = true; r.in.supplyOk = bridge; r.run(ms);
+        r.in.remote = r.in.supplyOk = true; r.in.tripped = false; r.run(500); }
+      CHECK(r.c.waitsForReset()); CHECK(!r.start()); CHECK(r.c.refused() == Reason::kResetThere); r.turn(); CHECK(r.start()); }
+  // The selector releases it on Local with the motor running too, and after a trip once the relay is reset
+  { Rig r; r.ready(); r.start(); r.run(2000); r.in.contact = false; r.ready(); r.in.remote = false; r.in.contact = true; r.run(1100);
+    CHECK(!r.c.waitsForReset()); r.in.contact = false; r.run(100); r.in.remote = true; r.ready(); CHECK(r.start()); }
+  { Rig r; r.ready(); r.start(); r.run(2000); r.in.tripped = true; r.run(3000); CHECK(r.c.waitsForReset());
+    r.in.remote = false; r.run(5000); CHECK(r.c.waitsForReset()); r.in.tripped = false; r.run(1100); CHECK(!r.c.waitsForReset()); r.in.remote = true; r.ready(); CHECK(r.start()); }
+  // The unit restarts while the contactor is still in, and counts from 0: no false alarm. If it stays in, there is one
+  for (int stays = 0; stays < 2; ++stays) { Rig r; r.t = 0; r.c.begin(0); r.in.currentKnown = true; r.in.currentMa = 9000; r.in.contact = r.welded = true;
+    r.run(1000); CHECK(!r.c.notObeyed()); CHECK(!r.c.waitsForReset()); r.welded = stays; if (!stays) r.in.currentMa = 0; r.run(10000);
+    CHECK(r.c.notObeyed() == (stays != 0)); CHECK(r.c.waitsForReset() == (stays != 0)); }
   // Radio lost
   { Rig r; r.ready(); r.start(); r.run(2000); r.linked = false; r.run(14 * 60000); CHECK(r.c.permit()); r.run(2 * 60000);
     CHECK(!r.c.permit()); CHECK(r.c.stoppedBecause() == Reason::kLinkLost); }

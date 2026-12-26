@@ -77,7 +77,8 @@ class Control {
   Reason refused() const { return refused_; }          // of the last order to start
   Reason stoppedBecause() const { return stopped_; }
   bool dry() const { return dry_; }
-  // Stopped at the motor, tripped or not obeyed. Turning the selector away from Remote and back releases it.
+  // Stopped at the motor, tripped or not obeyed. Turning the selector away from Remote and back releases
+  // it, while the overload relay and the supply are good.
   bool waitsForReset() const { return locked_; }
   // By the contact, or by the current if that says otherwise
   bool running() const { return contact_ || flows_ || runsOn_; }
@@ -112,7 +113,7 @@ class Control {
     refused_ = whyNot(in, now);
     if (refused_ != Reason::kNone) return false;
     dry_ = failedStart_ = false;
-    lowSince_ = 0;
+    lowSince_ = kNever;
     count(now);
     enter(State::kStarting, now);
     return true;
@@ -177,9 +178,9 @@ class Control {
     // contact is wrong on both: one pole is stuck, or the contact's wire is broken.
     if (permit() || !(flows_ || (contact_ && in.remote))) {
       wontStop_ = false;
-      wrongSince_ = 0;
+      wrongSince_ = kNever;
     } else {
-      if (!wrongSince_) wrongSince_ = now ? now : 1;
+      if (wrongSince_ == kNever) wrongSince_ = now;
       if (now - wrongSince_ >= proofMs()) wontStop_ = true;
     }
     // When it stops after all, it was somebody at the motor, and the permit relay may be stuck
@@ -190,6 +191,7 @@ class Control {
   }
 
  private:
+  static constexpr uint64_t kNever = UINT64_MAX;   // not 0: that is the moment of the unit's start
   static constexpr uint64_t kPermitFirstMs = 100;  // the permit closes before the start
   static constexpr uint64_t kHourMs = 3600000;
   static constexpr uint64_t kSettleMs = 10000;     // a pump's current settles after the start
@@ -227,10 +229,10 @@ class Control {
 
   void watchCurrent(const Inputs& in, uint64_t now) {
     if (in.contact || !overFlow(in)) {
-      flowFrom_ = 0;
+      flowFrom_ = kNever;
       flows_ = false;
-    } else if (!flowFrom_) {
-      flowFrom_ = now ? now : 1;
+    } else if (flowFrom_ == kNever) {
+      flowFrom_ = now;
     } else if (now - flowFrom_ >= kFlowMs) {
       flows_ = true;
     }
@@ -255,10 +257,12 @@ class Control {
         locked_ = true;
       }
     }
-    if (!locked_ || !in.power || in.remote) {
-      awayFrom_ = 0;
-    } else if (!awayFrom_) {
-      awayFrom_ = now ? now : 1;
+    // With a loose 24 V wire in the panel every contact reads open, the selector's too. That is nobody who
+    // turned it. So it only counts while the contacts that are closed in good times read closed.
+    if (!locked_ || !in.power || in.remote || in.tripped || !in.supplyOk) {
+      awayFrom_ = kNever;
+    } else if (awayFrom_ == kNever) {
+      awayFrom_ = now;
     } else if (now - awayFrom_ >= kAwayMs) {
       locked_ = keptOn_ = false;
     }
@@ -268,10 +272,10 @@ class Control {
     bool low = settings.normalMa && in.currentKnown && now - since_ >= kSettleMs &&
                uint64_t(in.currentMa) * 100 < uint64_t(settings.normalMa) * settings.dryPercent;
     if (!low) {
-      lowSince_ = 0;
+      lowSince_ = kNever;
       return false;
     }
-    if (!lowSince_) lowSince_ = now;
+    if (lowSince_ == kNever) lowSince_ = now;
     return now - lowSince_ >= kDryMs;
   }
 
@@ -304,9 +308,9 @@ class Control {
   State state_ = State::kOff;
   Reason refused_ = Reason::kNone, stopped_ = Reason::kNone;
   bool flows_ = false, runsOn_ = false, holding_ = false, locked_ = false, keptOn_ = false;
-  uint64_t flowFrom_ = 0, holdFrom_ = 0, awayFrom_ = 0;
+  uint64_t flowFrom_ = kNever, holdFrom_ = 0, awayFrom_ = kNever;
   bool contact_ = false, dry_ = false, failedStart_ = false, wontStop_ = false;
-  uint64_t since_ = 0, stoppedAt_ = 0, heardAt_ = 0, lowSince_ = 0, wrongSince_ = 0;
+  uint64_t since_ = 0, stoppedAt_ = 0, heardAt_ = 0, lowSince_ = kNever, wrongSince_ = kNever;
   uint64_t ranFrom_ = 0, lastRun_ = 0;
   uint64_t hour_ = 0;
   uint16_t perHour_[24] = {};

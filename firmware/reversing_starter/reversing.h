@@ -96,8 +96,8 @@ class Reversing {
   void step(Inputs in, const WayInputs& sees, uint64_t now) {
     sees_ = sees;
     in.contact = sees.forwardIn || sees.backwardIn;
-    if (!in.power) {
-      // Without the 24 V nobody knows what the motor does on Local
+    if (!in.power || (!in.remote && !in.supplyOk)) {
+      // Without the 24 V, or with their wire to the panel loose, nobody knows what the motor does on Local
       lastWay_ = Way::kNone;
       lastRan_ = now;
     } else if (in.contact) {
@@ -209,7 +209,8 @@ class Reversing {
 
   void lock() { locked_ = control.settings.resetThere; }
   void watchReset(const Inputs& in, uint64_t now) {
-    if (!locked_ || !in.power || in.remote) {
+    // As in motor_logic.h: with a loose 24 V wire R reads open too, and that is nobody who turned the selector
+    if (!locked_ || !in.power || in.remote || in.tripped || !in.supplyOk) {
       awayFrom_ = 0;
     } else if (!awayFrom_) {
       awayFrom_ = now ? now : 1;

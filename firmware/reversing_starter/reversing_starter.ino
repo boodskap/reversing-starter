@@ -50,7 +50,7 @@ void motorTask(void*) {
   panel::WayContacts seenWays, beforeWays;
   uint64_t closedAt = 0;  // when the overload's relay was last seen closed
   uint32_t lastTick = xTaskGetTickCount(), goodAt = lastTick;
-  uint64_t ticks = 2;  // motor_logic.h can't take a time of 0: after a restart it would see a fault that isn't there
+  uint64_t ticks = 0;
   bool level = false, lost = true;
   for (uint32_t turn = 0;; turn++) {
     vTaskDelay(1);  // one tick is just under a millisecond
@@ -105,11 +105,7 @@ void motorTask(void*) {
     if (seen.healthy || !seen.supply) closedAt = now;
     inputs.tripped = lost || now - closedAt >= OPEN_MS;
     inputs.supplyOk = seen.supply;
-    // With a loose 24 V wire to the panel every contact reads open. That says nothing, and above all not that
-    // somebody turned the selector. The control voltage alone keeps some of them closed.
-    const bool anyClosed = seen.remote || seen.runs || seen.healthy || seen.supply || seenWays.backwardIn ||
-                           seenWays.forwardClear || seenWays.backwardClear;
-    inputs.power = !lost && mainsOn() && anyClosed;
+    inputs.power = !lost && mainsOn();
     clampKnown = clamp.plausible();
     clampWrong = clamp.ready() && !clamp.plausible();
     milliamps = clamp.milliamps();

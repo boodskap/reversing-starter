@@ -25,6 +25,7 @@ struct Panel {
   bool ends = true, endBroken[2] = {}, endStuck[2] = {}, swapped = false;  // swapped: two motor wires changed over
   double place = 50, speed = 1;   // percent of the way, and percent a second
   double amps = 8;
+  int lag = 20;                   // milliseconds that a contactor takes
   int late[2] = {};               // a contactor's coil has been on or off for so long, in milliseconds
   int k4 = 0, k3 = 0, k6[2] = {};
   bool wireOff = false;           // the 24 V wire to all contacts is loose. The unit itself has its supply
@@ -89,7 +90,7 @@ void wiring() {
   if (coil[0] && coil[1]) coil[1] = false;  // the mechanical interlock: one of them wins
   for (int w = 0; w < 2; w++) {
     if (coil[w] == p.in[w]) p.late[w] = 0;
-    else if (++p.late[w] > 20 && !(p.in[w] && p.welded[w])) p.in[w] = coil[w];
+    else if (++p.late[w] > p.lag && !(p.in[w] && p.welded[w])) p.in[w] = coil[w];
   }
   if (p.in[0] && p.in[1]) p.crash++;
   const int turns = (p.in[0] ? 1 : p.in[1] ? -1 : 0) * (p.swapped ? -1 : 1);
@@ -268,9 +269,19 @@ int main() {
   // The 24 V wire to the contacts is loose for a while. That is not somebody who turned the selector
   play({{11000, [] { go(1); }}, {14000, [] { p.redButton = true; }}, {14300, [] { p.redButton = false; }}, {18000, [] { CHECK(go(1).why == kStoppedHere); p.wireOff = true; }},
         {21000, [] { p.wireOff = false; }}, {40000, [] { CHECK(go(1).why == kStoppedHere); CHECK(!running()); p.remote = false; }}, {42000, [] { p.remote = true; }}, {43000, [] { CHECK(taken(go(1))); }}, {44000, [] { CHECK(p.in[0]); }}});
+  // It comes loose right after the red button, before the lock is set. The lock comes all the same
+  for (uint32_t ms : {200, 500, 1000, 1900})
+    for (int w : {1, -1})
+      play({{11000, [w] { go(w); }}, {14000, [] { p.redButton = true; }}, {14000 + ms, [] { p.wireOff = true; }}, {19000, [] { p.wireOff = p.redButton = false; }},
+            {40000, [w] { CHECK(go(w).why == kStoppedHere); CHECK(go(-w).why == kStoppedHere); CHECK(!running()); }}});
+  // Loose while the motor runs on Local, and it stops meanwhile: the pause counts from when the unit sees again.
+  // Without a clamp here: one that sees a current without any contact reports not_obeyed
+  play({{100, [] { p.remote = false; }}, {3000, [] { p.green[1] = true; }}, {3200, [] { p.green[1] = false; }}, {5000, [] { CHECK(p.in[1]); p.wireOff = true; p.amps = 0; }},
+        {25000, [] { p.redButton = true; }}, {25500, [] { p.redButton = false; p.remote = true; p.wireOff = false; }}, {27000, [] { CHECK(!running()); CHECK(go(1).why == kBeforeReversing); }}});
   // For a moment only, while the motor runs: it stops, stays off, and nobody is told of a fault
   for (uint32_t ms : {20, 30, 50, 100, 300, 1000})
-    play({{11000, [] { go(1); }}, {14000, [] { p.wireOff = true; }}, {14000 + ms, [] { p.wireOff = false; }}, {17000, [ms] { CHECK(ms < 40 || !running()); if (!running()) CHECK(value(kNotObeyed) == 0); CHECK(!control.permit() || running()); }}});
+   for (int lag : {20, 80})
+    play({{0, [lag] { p.lag = lag; }}, {11000, [] { go(1); }}, {14000, [] { p.wireOff = true; }}, {14000 + ms, [] { p.wireOff = false; }}, {17000, [ms] { CHECK(ms < 40 || !running()); if (!running()) CHECK(value(kNotObeyed) == 0); CHECK(!control.permit() || running()); }}});
 
   // The expander stops answering: off, and a fault. It answers again: still off, and no false alarm
   for (uint32_t ms : {300, 5000})

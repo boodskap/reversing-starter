@@ -305,7 +305,7 @@ Finish all the soldering before the LiPo cell goes in.
 
 **Do this before any electrician comes.** You need the 24 V supply, three 24 V relays as K1, K2 and K5, and seven switches from 24 to R, M, T, V, M2, E1 and E2. Join A to B. No mains. Add the unit to the receiver first, as in [Setting it up](#setting-it-up).
 
-Start each test with R, T, V, E1 and E2 closed, M and M2 open. "Drop K1" means within about a second, because the permit circuit empties slowly on purpose. **Whenever K1 drops, open M or M2 within a second,** as a contactor would. "Unlock" means: wait 3 seconds, open R for 2 seconds and close it. `not_obeyed` may stay on the page after that until the next start that is accepted. A new setting works only after the next report, up to a minute later. Between two starts wait 10 seconds.
+Start each test with R, T, V, E1 and E2 closed, M and M2 open. "Drop K1" means within about a second, because the permit circuit empties slowly on purpose. **Whenever K1 drops, open M or M2 within a second,** as a contactor would. "Unlock" means: with T and V closed, wait 3 seconds, open R for 2 seconds and close it. `not_obeyed` may stay on the page after that until the next start that is accepted. A new setting works only after the next report, up to a minute later. Between two starts wait 10 seconds.
 
 | Do this | It should |
 |---|---|
@@ -355,7 +355,7 @@ Start each test with R, T, V, E1 and E2 closed, M and M2 open. "Drop K1" means w
 
 **Every three months:** repeat steps 7 to 10 in this order. Step 9 comes before the first run to an end, because the motor's wires were off. Then stop the motor by the page, **isolate, lock and prove dead**, pull K1, K2 and K5 out of their sockets, and measure their contacts 11-14 and 21-24 with a meter. All have to be open. Do it all after every work on the wires too. The starts on Local count for `most_starts` as well, so raise it for the day if the page refuses.
 
-**Everybody who uses it should know:** to stop it for good, hold the red button for 2 seconds and turn the selector to Off. To let the page start it again, leave the selector on Off for 5 seconds, and then turn it to Remote, with the panel's control voltage on. When you change from Remote to Local, wait a moment on Off. On Local, wait for a standstill before you press the other green button.
+**Everybody who uses it should know:** to stop it for good, hold the red button for 2 seconds and turn the selector to Off. To let the page start it again, leave the selector on Off for 5 seconds, and then turn it to Remote, with the panel's control voltage on and the overload relay reset. When you change from Remote to Local, wait a moment on Off. On Local, wait for a standstill before you press the other green button.
 
 ## Setting it up
 
