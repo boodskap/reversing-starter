@@ -1,0 +1,37 @@
+partdown 3
+part "Motor control unit board" {
+  bought
+  designation "Circuit board, 59.2 x 59.3 mm, with XIAO nRF52840 and Wio-SX1262 on pin sockets"
+  mass 45 g
+  color "#2f7d4f"
+  // rough: the outline is exact, the parts on it are simplified. The full model is hardware/pcb/motor_control_unit.step
+  sketch plan on xy { outline = polygon([[-29.6 mm, 44.4 mm], [-25.2 mm, 44.4 mm], [-25.2 mm, 41.7 mm], [29.6 mm, 41.7 mm], [29.6 mm, 101 mm], [-29.6 mm, 101 mm]]) }
+  board = extrude(plan, 1.6 mm)
+  // Four screws, at the case's posts
+  screws = hole(board.top, at: [[26.5 mm, 43.9 mm], [-21 mm, 43.9 mm], [16.1 mm, 98 mm], [-26.8 mm, 98 mm]], d: 2.2 mm)
+  sketch panel_plan on board.top { terminal = rect(35.6 mm, 7.6 mm, center: [-4.75 mm, 95.4 mm]) }
+  panel_terminal = extrude(panel_plan, 8.9 mm)
+  sketch supply_plan on board.top { terminal = rect(10.2 mm, 9.8 mm, center: [24.16 mm, 95.4 mm]) }
+  supply_terminal = extrude(supply_plan, 11 mm)
+  sketch converter_plan on board.top { converter = rect(17.5 mm, 11.5 mm, center: [17 mm, 74.6 mm]) }
+  converter = extrude(converter_plan, 8.5 mm)
+  sketch capacitor_plan on board.top { capacitor = circle(d: 8 mm, center: [14 mm, 85.2 mm]) }
+  capacitor = extrude(capacitor_plan, 11.5 mm)
+  // Controller and radio stand on their sockets
+  sketch controller_plan on xy(6.6 mm) { controller = rect(18 mm, 21 mm, center: [1.4 mm, 57 mm], corner: 1.5 mm) }
+  controller = extrude(controller_plan, 4 mm)
+  sketch sockets_plan on board.top {
+    a = rect(2.5 mm, 18 mm, center: [-6.2 mm, 57 mm])
+    b = rect(2.5 mm, 18 mm, center: [9 mm, 57 mm])
+  }
+  sockets = extrude(sockets_plan, 5.2 mm)
+  sketch radio_plan on board.top { radio = rect(18 mm, 21 mm, center: [20 mm, 57 mm], corner: 1.5 mm) }
+  radio = extrude(radio_plan, 7 mm)
+  color panel_terminal.top "#3fa35b"
+  color supply_terminal.top "#3fa35b"
+  color converter.top "#1e2024"
+  color capacitor.top "#2b6fc4"
+  color controller.top "#23303d"
+  color radio.top "#3b5b7a"
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

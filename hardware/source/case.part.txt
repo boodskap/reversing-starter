@@ -1,0 +1,153 @@
+partdown 3
+part "Case" {
+  material "PETG"
+  color "#ece9e1"
+  made by print(walls: 6, infill: 50)
+  or made by print(walls: 6, infill: 50), material "ASA"
+
+  param room = 76 mm in 76..84 mm "Width of the electronics bay"
+  // rough: contact sizes come from a seller's page. Measure yours and set them here and in the pack's cover.
+  param contact_l = 15.4 mm in 6..22 mm "Contact block length"
+  param contact_w = 4.6 mm in 3..8 mm "Contact block width"
+  param cable_d = 6.5 mm in 5..6.5 mm "Cable diameter, both cables"
+  // The pack lies in x -39..39, y 0.4..38.8, z 8..23.6. Everything here is drawn around it.
+  let wall = 2 mm
+  let height = 23.6 mm
+  let half_x = 41.4 mm
+  let far_y = 41.2 mm + room + wall
+  let mid_y = (far_y - wall) / 2
+
+  sketch plan on xy { outline = rect(2 * half_x, far_y + wall, center: [0, mid_y], corner: 5 mm) }
+  body = extrude(plan, height)
+  foot_edge = chamfer(edges(body.bottom, body.sides), 0.6 mm)
+  // Thicker end wall where the pack's latch holds on
+  sketch end_pad_plan on xy { pad = rect(3 mm, 25 mm, center: [half_x - 0.1 mm, 15.6 mm]) }
+  end_pad = extrude(end_pad_plan, 16.1 mm)
+  // Seat for the lid over the electronics
+  sketch seat_plan on xy(height) { seat = rect(100 mm, far_y, center: [0, 40.4 mm + far_y / 2]) }
+  lid_seat = cut(seat_plan, depth: 2 mm)
+  // Bay for the battery pack, and bay for the electronics
+  sketch pack_plan on xy(height) { bay = rect(78.8 mm, 39.2 mm, center: [0, 19.6 mm], corner: 3 mm) }
+  pack_bay = cut(pack_plan, depth: height - wall)
+  sketch room_plan on xy(height) { bay = rect(78.8 mm, room, center: [0, 41.2 mm + room / 2], corner: 3 mm) }
+  electronics_bay = cut(room_plan, depth: height - wall)
+
+  // Hinge end: a low wall with two slots that the pack's tabs go into
+  sketch low_end_plan on yz(-35.4 mm) { gap = rect(44.2 mm, 20 mm, center: [17.1 mm, 24 mm]) }
+  low_end = cut(low_end_plan, depth: 10 mm)
+  sketch slots_plan on yz(-39 mm) {
+    a = rect(9 mm, 3.2 mm, center: [10 mm, 10.4 mm], corner: 0.8 mm)
+    b = rect(9 mm, 3.2 mm, center: [29 mm, 10.4 mm], corner: 0.8 mm)
+  }
+  hinge_slots = cut(slots_plan, depth: 10 mm)
+  // Bevel on that wall that lets the pack tip up
+  sketch tip_plan on xz { bevel = polygon([[-39 mm, 12.6 mm], [-39.4 mm, 12.6 mm], [-40.7 mm, 14.1 mm], [-39 mm, 14.1 mm]]) }
+  tip_bevel = cut(tip_plan, depth: 39.2 mm)
+
+  // Latch end: a notch for the thumb, and a slot for the catch
+  sketch latch_plan on yz(50 mm) {
+    thumb = rect(15 mm, 20 mm, center: [15.6 mm, 26.1 mm])
+    catch = rect(12.2 mm, 3.7 mm, center: [14.9 mm, 10.85 mm], corner: 0.8 mm)
+  }
+  latch_openings = cut(latch_plan, depth: 11 mm)
+  sketch lead_in_plan on xz(-7.5 mm) { bevel = polygon([[39 mm, 14.8 mm], [39.4 mm, 14.8 mm], [40.7 mm, 16.1 mm], [39 mm, 16.1 mm]]) }
+  lead_in = cut(lead_in_plan, depth: 16 mm)
+  // The wall is closed at the USB socket on purpose: the pack has to come out, away from the supply cable, to be charged
+
+  // Bars that carry the pack, clear of the wires and the wall screws
+  // why: they run from wall to wall as ribs, because the bare floor bent and broke in a simulated pull
+  sketch bars_plan on pack_bay.floor {
+    a = rect(2 mm, 39.4 mm, center: [12 mm, 19.6 mm])
+    b = rect(2 mm, 39.4 mm, center: [-15 mm, 19.6 mm])
+    c = rect(2 mm, 39.4 mm, center: [36.5 mm, 19.6 mm])
+  }
+  bars = extrude(bars_plan, 6 mm)
+  // Room for the heads of two of the pack cover's screws, which sit above the end of a bar
+  sketch heads_plan on xy(8 mm) { heads = repeat(circle(d: 7 mm), at: [[35.6 mm, 4.6 mm], [35.6 mm, 34.6 mm]]) }
+  head_room = cut(heads_plan, depth: 2.6 mm)
+  // Thicker floor round the wall screws
+  sketch pads_plan on pack_bay.floor { pads = rect(51.5 mm, 24 mm, center: [11.25 mm, 19.6 mm]) }
+  pads = extrude(pads_plan, 2 mm)
+  // Tower that the case's half of the contacts is glued into, with a way out for its wires
+  sketch tower_plan on pack_bay.floor { block = rect(contact_l + 4 mm, contact_w + 4 mm, center: [-28 mm, 16 mm]) }
+  tower = extrude(tower_plan, 5.6 mm)
+  sketch socket_plan on tower.top { hole = rect(contact_l, contact_w, center: [-28 mm, 16 mm]) }
+  socket = cut(socket_plan, depth: 5.6 mm)
+  sketch wire_plan on xz(-16 mm) { way = rect(5 mm, 3 mm, center: [-28 mm, 3.5 mm]) }
+  wire_way = cut(wire_plan, depth: 25.4 mm)
+
+  // Two of the four wall screws, hidden behind the pack
+  wall_screws = hole(pads.top, at: [[-5 mm, 19.6 mm], [27 mm, 19.6 mm]], d: 4.5 mm)
+  // Two more wall screws at the ends of the electronics bay, in a thicker floor
+  // why: with two screws and a 2 mm floor, an outward tug on a cable broke a case like this one in a simulation
+  sketch floor_plan on electronics_bay.floor { plate = rect(78.8 mm, room, center: [0, 41.2 mm + room / 2], corner: 3 mm) }
+  thick_floor = extrude(floor_plan, 1.2 mm)
+  // Hollows in that floor under the longest solder joints of the circuit board: panel terminal, supply terminal, converter
+  sketch joints_plan on xy(3.2 mm) {
+    a = rect(35 mm, 7 mm, center: [-4.8 mm, 95.6 mm])
+    b = rect(11 mm, 7 mm, center: [24.3 mm, 95.6 mm])
+    c = rect(6 mm, 14 mm, center: [10.2 mm, 74.6 mm])
+  }
+  joint_hollows = cut(joints_plan, depth: 1 mm)
+  sketch far_pads_plan on electronics_bay.floor {
+    a = rect(9.6 mm, 28 mm, center: [35 mm, 90 mm])
+    b = rect(9.6 mm, 28 mm, center: [-35 mm, 90 mm])
+  }
+  far_pads = extrude(far_pads_plan, 3.4 mm)
+  far_screws = hole(far_pads.top, at: [[34.8 mm, 90 mm], [-34.8 mm, 90 mm]], d: 4.5 mm)
+  // Ribs beside the screw heads, from each pad up the side wall
+  // why: the wall peeled off the pad first in a simulated 50 N outward tug
+  sketch rib_1_plan on xz(-84.6 mm) { rib = polygon([[39.5 mm, 5.4 mm], [33.5 mm, 5.4 mm], [39.5 mm, 15.4 mm]]) }
+  rib_1 = extrude(rib_1_plan, 4 mm)
+  sketch rib_2_plan on xz(-99.4 mm) { rib = polygon([[39.5 mm, 5.4 mm], [33.5 mm, 5.4 mm], [39.5 mm, 15.4 mm]]) }
+  rib_2 = extrude(rib_2_plan, 4 mm)
+  sketch rib_3_plan on xz(-84.6 mm) { rib = polygon([[-39.5 mm, 5.4 mm], [-33.5 mm, 5.4 mm], [-39.5 mm, 15.4 mm]]) }
+  rib_3 = extrude(rib_3_plan, 4 mm)
+  sketch rib_4_plan on xz(-99.4 mm) { rib = polygon([[-39.5 mm, 5.4 mm], [-33.5 mm, 5.4 mm], [-39.5 mm, 15.4 mm]]) }
+  rib_4 = extrude(rib_4_plan, 4 mm)
+
+  // Posts for the lid's screws
+  let posts = [[-36.2 mm, 44.4 mm], [36.2 mm, 44.4 mm], [-36.2 mm, 38 mm + room], [36.2 mm, 38 mm + room]]
+  sketch posts_plan on electronics_bay.floor { posts = repeat(rect(6.6 mm, 6.6 mm), at: posts) }
+  lid_posts = extrude(posts_plan, 19.6 mm)
+  lid_pilots = hole(lid_posts.top, at: posts, d: 2.1 mm, depth: 9 mm)
+
+  // Two cables come in through the far wall: the panel cable at the left, the 24 V supply at the right
+  let panel_x = -17.1 mm
+  let supply_x = 22 mm
+  let clamp_x = 2.4 mm
+  let cable_z = 8 mm
+  let inner_y = 41.2 mm + room
+  cable_holes = hole(body.back, at: [[0 - panel_x, cable_z], [0 - supply_x, cable_z]], d: cable_d + 0.2 mm, depth: 4 mm)
+  // Blocks that the cables are clamped on, so that a pull never reaches the terminals
+  // why: they are joined to the wall, because a freestanding block peeled off in a simulated 60 N pull
+  sketch rest_plan on electronics_bay.floor {
+    a = rect(21 mm, 7.2 mm, center: [panel_x, inner_y - 3.1 mm])
+    b = rect(21 mm, 7.2 mm, center: [supply_x, inner_y - 3.1 mm])
+  }
+  cable_rest = extrude(rest_plan, cable_z - wall)
+  // Ramps in front of the blocks, against peeling
+  sketch ramp_a_plan on yz(panel_x + 10.5 mm) { ramp = polygon([[inner_y - 6.6 mm, 2 mm], [inner_y - 10.6 mm, 2 mm], [inner_y - 6.6 mm, 7.6 mm]]) }
+  ramp_a = extrude(ramp_a_plan, 21 mm, down: true)
+  sketch ramp_b_plan on yz(supply_x + 10.5 mm) { ramp = polygon([[inner_y - 6.6 mm, 2 mm], [inner_y - 10.6 mm, 2 mm], [inner_y - 6.6 mm, 7.6 mm]]) }
+  ramp_b = extrude(ramp_b_plan, 21 mm, down: true)
+  sketch grooves_plan on xz(11 mm - inner_y) { grooves = repeat(circle(d: cable_d), at: [[panel_x, cable_z], [supply_x, cable_z]]) }
+  cable_grooves = cut(grooves_plan, depth: 11 mm)
+  bar_pilots = hole(cable_rest.top, at: [[panel_x - 7.5 mm, inner_y - 3.7 mm], [panel_x + 7.5 mm, inner_y - 3.7 mm], [supply_x - 7.5 mm, inner_y - 3.7 mm], [supply_x + 7.5 mm, inner_y - 3.7 mm]], d: 2.1 mm, depth: 5.5 mm)
+  // Hole and rest for the current clamp's thin lead. A cable tie goes through the tunnel and holds it
+  clamp_hole = hole(body.back, at: [[0 - clamp_x, cable_z]], d: 4.2 mm, depth: 4 mm)
+  sketch clamp_rest_plan on electronics_bay.floor { block = rect(10 mm, 7.2 mm, center: [clamp_x, inner_y - 3.1 mm]) }
+  clamp_rest = extrude(clamp_rest_plan, 4 mm)
+  sketch tie_plan on yz(clamp_x + 6 mm) { tunnel = rect(3.4 mm, 1.8 mm, center: [inner_y - 4 mm, 3.9 mm]) }
+  tie_tunnel = cut(tie_plan, depth: 12 mm)
+  // Four posts for the circuit board, with M2 x 5 mm screws. The board lies 2.5 mm above the floor.
+  let board_screws = [[26.5 mm, 43.9 mm], [-21 mm, 43.9 mm], [16.1 mm, 98 mm], [-26.8 mm, 98 mm]]
+  sketch board_posts_plan on electronics_bay.floor { posts = repeat(circle(d: 5 mm), at: board_screws) }
+  board_posts = extrude(board_posts_plan, 3.7 mm)
+  board_pilots = hole(board_posts.top, at: board_screws, d: 1.6 mm, depth: 3.8 mm)
+
+  frame panel_bar_seat = place(cable_rest.top, at: [panel_x, inner_y - 3.7 mm])
+  frame supply_bar_seat = place(cable_rest.top, at: [supply_x, inner_y - 3.7 mm])
+  frame home = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

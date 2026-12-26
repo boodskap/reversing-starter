@@ -1,0 +1,34 @@
+Comment,Designator,Footprint,Manufacturer part or type,Description,Qty,LCSC part (choose and check),Fitted by
+10uF,C1,C_0805_2012Metric,10uF X5R 10 V 0805,"Ceramic capacitor 10uF, X5R 10 V, 0805",1,,board maker or by hand
+100nF,"C2,C10",C_0805_2012Metric,100nF X7R 16 V 0805,"Ceramic capacitor 100nF, X7R 16 V, 0805",2,,board maker or by hand
+22uF 100V,C3,CP_Radial_D8.0mm_P3.50mm,"22 uF 100 V, 8 mm, at most 12 mm high",Electrolytic capacitor 22 uF 100 V,1,,by hand
+100nF,C4,C_0805_2012Metric,100nF X7R 100 V 0805,"Ceramic capacitor 100nF, X7R 100 V, 0805",1,,board maker or by hand
+10uF,C5,C_0805_2012Metric,10uF X5R 16 V 0805,"Ceramic capacitor 10uF, X5R 16 V, 0805",1,,board maker or by hand
+1uF,"C6,C8,C11",C_0805_2012Metric,1uF X7R 16 V 0805,"Ceramic capacitor 1uF, X7R 16 V, 0805",3,,board maker or by hand
+4.7uF,"C7,C9",C_0805_2012Metric,4.7uF X7R 16 V 0805,"Ceramic capacitor 4.7uF, X7R 16 V, 0805",2,,board maker or by hand
+SS110,D2,D_SMA,SS110,"Schottky diode 100 V 1 A, SMA, against swapped wires",1,,board maker or by hand
+SMBJ28A,D3,D_SMB,SMBJ28A,"Surge diode 28 V, one direction, SMB",1,,board maker or by hand
+SS14,D4,D_SMA,SS14,"Schottky diode 40 V 1 A, SMA, so that USB can't feed the converter",1,,board maker or by hand
+BAT54S,"D5,D6",SOT-23,BAT54S,"Two Schottky diodes in series, SOT-23",2,,board maker or by hand
+M7,"D7,D9",D_SMA,M7 (1N4007),"Diode 1 A, SMA, takes the relay coil's kick",2,,board maker or by hand
+green,D8,LED_0805_2012Metric,LED green 0805,Light: the run permit is on,1,,board maker or by hand
+0.3A 60V,F1,Fuse_1812_4532Metric,"PTC 0.3 A hold, 60 V, 1812","Resettable fuse 0.3 A hold, 60 V, 1812",1,,board maker or by hand
+0.2A 60V,F2,Fuse_1812_4532Metric,"PTC 0.2 A hold, 60 V, 1812","Resettable fuse 0.2 A hold, 60 V, 1812",1,,board maker or by hand
+BATTERY,J1,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,B2B-PH-K-S,"JST PH socket, 2 pins, upright",1,,by hand
+SUPPLY 24V,J2,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal","MKDS 1,5/ 2-5,08","Screw terminal, 2 poles, 5.08 mm",1,,board maker or by hand
+PANEL,J3,"TerminalBlock_Phoenix_PT-1,5-10-3.5-H_1x10_P3.50mm_Horizontal","PT 1,5/10-3,5-H","Screw terminal, 10 poles, 3.5 mm",1,,board maker or by hand
+EXTENSION,J4,PinHeader_2x04_P2.54mm_Vertical,"Pin header 2x4, 2.54 mm","For an add-on board: three currents, or RS485",1,,by hand
+AO3401A,Q1,SOT-23,AO3401A,"P-channel MOSFET, SOT-23",1,,board maker or by hand
+AO3422,Q3-Q5,SOT-23,AO3422,"N-channel MOSFET 55 V, on at 2.5 V, SOT-23, pins 1 G, 2 S, 3 D",3,,board maker or by hand
+100k,"R1,R5,R7,R9,R11",R_0805_2012Metric,100k 1% 0805,"Resistor 100k, 0805",5,,board maker or by hand
+470k,"R2,R3",R_0805_2012Metric,470k 1% 0805,"Resistor 470k, 0805",2,,board maker or by hand
+2.2k,R4,R_1206_3216Metric,2.2k 1% 1206,"Resistor 2.2k, 1206",1,,board maker or by hand
+1k,"R6,R8,R10,R20",R_0805_2012Metric,1k 1% 0805,"Resistor 1k, 0805",4,,board maker or by hand
+3.3k,R12-R15,R_1206_3216Metric,3.3k 1% 1206,"Resistor 3.3k, 1206",4,,board maker or by hand
+10k,"R16-R19,R21",R_0805_2012Metric,10k 1% 0805,"Resistor 10k, 0805",5,,board maker or by hand
+XIAO nRF52840,U1,XIAO_nRF52840_Pins,Seeed 102010710 (kit),"XIAO of the kit, with its pins",1,,by hand
+Wio-SX1262 (kit),U2,Wio-SX1262_FaceDown,"Two 1x7 pin headers, 2.54 mm","LoRa board of the kit, face down on two 1x7 pin headers",1,,by hand
+USBLC6-2SC6,U3,SOT-23-6,USBLC6-2SC6,"Protection against static and surges for two wires, SOT-23-6",1,,board maker or by hand
+R-78HB5.0-0.5L,U4,Converter_DCDC_RECOM_R-78HB-0.5L_THT,R-78HB5.0-0.5L,"Converter to 5 V, 9 to 72 V in, bent pins",1,,board maker or by hand
+MCP23S17,U5,SOIC-28W_7.5x17.9mm_P1.27mm,MCP23S17-E/SO,"Port expander on SPI, SOIC-28",1,,board maker or by hand
+TLP291,U6-U9,SOIC-4_4.55x2.6mm_P1.27mm,TLP291,"Optocoupler, SO-4",4,,board maker or by hand

@@ -1,0 +1,18 @@
+partdown 3
+part "Cable bar" {
+  use case = part("case.part")
+  material "PETG"
+  color "#ece9e1"
+  made by print(walls: 4, infill: 100)
+  or made by print(walls: 4, infill: 100), material "ASA"
+  param squeeze = 1 mm in 0.2..1.2 mm "How much it squeezes the cable"
+
+  // Presses a cable onto the case's block
+  sketch plan on xy { outline = rect(21 mm, 6 mm, corner: 0.8 mm) }
+  bar = extrude(plan, 5 mm)
+  sketch groove_plan on xz(3 mm) { groove = circle(d: case.cable_d, center: [0, 0 - squeeze]) }
+  groove = cut(groove_plan, depth: 6 mm)
+  screws = hole(bar.top, at: [[-7.5 mm, 0], [7.5 mm, 0]], d: 2.8 mm)
+  frame middle = place(origin: [0, 0, -0.1 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(bar.top, at: [0, 0])
+}

@@ -1,0 +1,5 @@
+{
+ "case": "../motor_control_unit.step",
+ "z": 5.7,
+ "ignore": ["Motor control unit board"]
+}
