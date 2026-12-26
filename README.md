@@ -369,7 +369,7 @@ Start each test with R, T, V, E1 and E2 closed, M and M2 open. "Drop K1" means w
 | `rest_s` | 10 | Least rest between a stop and the next start, in seconds |
 | `reverse_pause_s` | 10 | Least time standing still before it turns the other way. **A big fan can take minutes to stop:** time it, and set it longer than that |
 | `most_starts` | 30 | Most starts in 24 hours. The motor's maker says how many are allowed |
-| `link_loss_min` | 5 | Off after this many minutes without the receiver. 0 keeps it running until its end or `max_run_min` |
+| `link_loss_min` | 5 | Off after this many minutes without the receiver. **At least 3 times `period_s`**, or it stops by itself with the receiver there. 0 keeps it running until its end or `max_run_min` |
 | `proof_s` | 5 | The contactor has to follow within this time |
 | `max_run_min` | 5 | The longest run, in minutes: a little more than the whole way takes. For a fan, as long as it should run |
 | `motor_ma` | 0 | The current on the motor's plate in mA, for the jam check. 0 switches it off |
@@ -381,7 +381,7 @@ Start each test with R, T, V, E1 and E2 closed, M and M2 open. "Drop K1" means w
 
 | Name | Meaning |
 |---|---|
-| `running` | a contactor is in, or the clamp sees more than about 1 A although the contacts say off. **Missing while `mains_on` is 0**, because the unit can't see the contactors without its 24 V |
+| `running` | a contactor is in, or the clamp sees more than about 1 A although the contacts say off. **Missing while `mains_on` is 0**, or while the 24 V wire to the contacts is loose, because the unit can't see the contactors without its 24 V |
 | `direction` | 1 forward, -1 backward, 0 standing still. From the contactors' contacts, not from the motor |
 | `at_end` | 1 the forward end is reached, -1 the backward end, 0 neither. Missing while both say so |
 | `remote_allowed` | the selector is on Remote |
