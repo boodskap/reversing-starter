@@ -258,6 +258,8 @@ This product needs both circuit boards. The first is the [motor control unit's b
 > [!IMPORTANT]
 > These boards have been designed and checked on a computer only. Nobody has made or tested one. Have someone qualified review them before you order.
 
+**Try the shapes on paper first.** Print the paper templates on A4 at 100 % ("Actual size"): [Motor control unit, 24 V only](hardware/pcb/fabrication/motor_control_unit_paper_template.pdf), [Direction board, 24 V only](hardware/direction-board/fabrication/direction_board_paper_template.pdf). Check the rulers, stick each page on card, cut it out and lay it where the board goes. They show the outline, the screw holes and the height, not the circuit.
+
 | In [`hardware/pcb`](hardware/pcb) | For |
 |---|---|
 | `motor_control_unit.kicad_pro`, `.kicad_sch`, `.kicad_pcb` | Changing the board in KiCad 9 |
