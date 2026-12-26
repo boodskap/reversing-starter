@@ -287,7 +287,7 @@ Do this before the main board goes into the case.
 
 1. Fit the small parts, and then the terminal. Mind the direction of U1 to U4 and D1.
 2. Solder a 2 × 4 pin header to EXTENSION on the main board, long pins up. Cut its ends under the main board to 2 mm or less.
-3. **Cut every pin under the direction board to 1 mm or less.** Cover its whole underside with two layers of polyimide (Kapton) tape, and leave only the eight holes free. The permit circuit lies below it. A short there could hold the motor on.
+3. **Cut every pin under the direction board to 1 mm or less.** Cut two of them level with the board before you solder them, and keep their solder flat: E1 and E2 of the terminal PANEL 2. They lie over the edge of a part of the main board that is only 0.4 mm away. Cover its whole underside with two layers of polyimide (Kapton) tape, and leave only the eight holes free. The permit circuit lies below it. A short there could hold the motor on.
 4. Put the board on the eight pins, down on their plastic, with its terminal towards the PANEL terminal. It fits one way only: turned round, it hangs over the radio. Solder all eight and cut them short.
 5. Check with a meter that 3V3 and GND are not joined, and that no pin of the direction board touches the main board.
 6. Support the board from below with a finger or a piece of foam when you tighten its screws. Only the eight pins hold it.
