@@ -4,6 +4,18 @@ Runs a three-phase motor forward and backward from a web page, by LoRa radio, an
 
 ![Cutaway of the unit on a wall above the reversing panel, with its battery, control board, direction board and three cables](docs/images/cutaway.png)
 
+The main circuit board:
+
+![Top and bottom of the circuit board](docs/images/pcb.png)
+
+![The board with the radio boards on it](docs/images/pcb_assembled.png)
+
+The small direction board:
+
+![Top and bottom of the direction board](docs/images/direction_board.png)
+
+![The direction board with its parts](docs/images/direction_board_assembled.png)
+
 > [!IMPORTANT]
 > This is a first prototype. The program compiles and is tested on a computer against a pretend panel with a moving gate, but nothing has been printed, wired or run on real boards or a real motor yet. Have someone qualified check the design, the circuit boards and the wiring before you use it.
 
@@ -239,9 +251,7 @@ There is also a [PDF to print](docs/wiring_diagram.pdf). Contact numbers are the
 
 ## Circuit boards
 
-![Top and bottom of the circuit board](docs/images/pcb.png)
-
-![The board with the radio boards on it](docs/images/pcb_assembled.png)
+The pictures of the boards are [at the top of this page](#reversing-motor-starter).
 
 This product needs both circuit boards. The first is the [motor control unit's board](hardware/pcb), the same in this whole family. The permit circuit is too important for a perfboard version, so we don't give one.
 
@@ -268,10 +278,6 @@ This product needs both circuit boards. The first is the [motor control unit's b
 The computer found no part of the board in the way in the case. The heights of the radio board's socket (8.5 mm) and pins are our estimates, and leave little room under the lid, so measure a kit before you order boards.
 
 ### Direction board
-
-![Top and bottom of the direction board](docs/images/direction_board.png)
-
-![The direction board with its parts](docs/images/direction_board_assembled.png)
 
 The main board has one start relay and one contactor's contact. This small board (21 × 38 mm) adds the second start relay and three more contacts, and sits on the pins marked EXTENSION. Its files are in [`hardware/direction-board`](hardware/direction-board): order it with **2 layers**, 1.6 mm, lead-free finish.
 
