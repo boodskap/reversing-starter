@@ -45,6 +45,7 @@ struct Settings {
   uint32_t releaseMs = 2000;   // a healthy starter lets go within this time after the permit
   uint32_t flowMa = 1000;      // more than this means that the motor has power, whatever the contact says
   bool resetThere = true;      // after the red button or a trip, only the selector at the motor allows a new start
+  bool countOthers = true;     // starts at the starter itself count for mostStarts too
 };
 
 struct Inputs {
@@ -101,6 +102,10 @@ class Control {
 
   // The receiver or the network was heard.
   void heard(uint64_t now) { heardAt_ = now; }
+  // The program's radio part stands still, so no order to stop could come through.
+  void deaf(uint64_t now) {
+    if (permit()) stop(Reason::kLinkLost, now);
+  }
 
   // Returns whether the order is obeyed. A stop always is.
   bool order(bool run, const Inputs& in, uint64_t now) {
@@ -123,6 +128,9 @@ class Control {
   void step(const Inputs& in, uint64_t now) {
     if (in.contact != contact_) {
       contact_ = in.contact;
+      // Started at the starter itself, with the selector on Local. A loose wire that blinks is no start
+      const bool others = contact_ && !permit() && settings.countOthers && now - stoppedAt_ >= kStartMs;
+      othersFrom_ = others ? now : kNever;
       if (contact_) {
         ranFrom_ = now;
       } else {
@@ -131,8 +139,10 @@ class Control {
         // Off only counts once the current is gone too: one pole of the contactor may be stuck
         runsOn_ = overFlow(in);
       }
-      // Started at the starter itself, with the selector on Local
-      if (contact_ && !permit()) count(now);
+    }
+    if (othersFrom_ != kNever && now - othersFrom_ >= kStartMs) {
+      othersFrom_ = kNever;
+      count(now);
     }
 
     if (in.contact || !overFlow(in)) runsOn_ = false;
@@ -199,6 +209,7 @@ class Control {
   static constexpr uint64_t kFlowMs = 3000;
   static constexpr uint64_t kHoldMs = 2000;        // a 24 V supply is empty well before this
   static constexpr uint64_t kAwayMs = 1000;
+  static constexpr uint64_t kStartMs = 2000;       // a contact that opens or closes for less is not counted as a start
 
   uint64_t proofMs() const { return uint64_t(settings.proofS) * 1000; }
 
@@ -311,7 +322,7 @@ class Control {
   uint64_t flowFrom_ = kNever, holdFrom_ = 0, awayFrom_ = kNever;
   bool contact_ = false, dry_ = false, failedStart_ = false, wontStop_ = false;
   uint64_t since_ = 0, stoppedAt_ = 0, heardAt_ = 0, lowSince_ = kNever, wrongSince_ = kNever;
-  uint64_t ranFrom_ = 0, lastRun_ = 0;
+  uint64_t ranFrom_ = 0, lastRun_ = 0, othersFrom_ = kNever;
   uint64_t hour_ = 0;
   uint16_t perHour_[24] = {};
 };

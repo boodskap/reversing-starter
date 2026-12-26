@@ -126,9 +126,19 @@ int main() {
     r.load = 8000; CHECK(r.start()); CHECK(!r.c.dry()); }
   // Starts are counted over 24 hours, local ones too
   { Rig r; r.c.settings.mostStarts = 2; r.c.settings.restS = 1; r.ready();
-    r.in.remote = false; r.in.contact = true; r.run(1000); CHECK(!r.c.notObeyed()); r.in.contact = false; r.run(1000); r.in.remote = true; r.run(2000);
+    r.in.remote = false; r.in.contact = true; r.run(3000); CHECK(!r.c.notObeyed()); r.in.contact = false; r.run(1000); r.in.remote = true; r.run(2000);
     CHECK(r.start()); r.run(2000); r.stop(); r.run(3000); CHECK(!r.start()); CHECK(r.c.refused() == Reason::kTooManyStarts);
     r.run(24ull * 3600000); CHECK(r.start()); }
+  // A loose wire at M that blinks doesn't use them up, and a product can leave out the local ones
+  { Rig r; r.c.settings.mostStarts = 2; r.ready(); r.in.remote = false;
+    for (int k = 0; k < 20; ++k) { r.in.contact = true; r.run(1000); r.in.contact = false; r.run(500); }
+    CHECK(r.c.starts24h(r.t) == 0); r.run(3000); r.in.contact = true; r.run(60000); CHECK(r.c.starts24h(r.t) == 1);
+    for (int k = 0; k < 20; ++k) { r.in.contact = false; r.run(100); r.in.contact = true; r.run(5000); }
+    CHECK(r.c.starts24h(r.t) == 1);
+    r.in.contact = false; r.run(3000); r.c.settings.countOthers = false; r.in.contact = true; r.run(60000); CHECK(r.c.starts24h(r.t) == 1); }
+  // The radio part of the program stands still
+  { Rig r; r.ready(); r.start(); r.run(2000); r.c.deaf(r.t); CHECK(!r.c.permit()); CHECK(r.c.stoppedBecause() == Reason::kLinkLost); r.ready();
+    r.c.deaf(r.t); CHECK(r.start()); CHECK(r.c.permit()); }
   printf("%d checks, %d failed\n", done, bad);
   return bad != 0;
 }

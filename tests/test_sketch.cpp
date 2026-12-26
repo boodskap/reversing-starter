@@ -109,7 +109,9 @@ struct Step { uint32_t ms; std::function<void()> what; };
 std::vector<Step> plan;
 size_t nextStep = 0;
 uint32_t begunAt = 0;
+bool radioPartStuck = false;
 void vTaskDelay(uint32_t ticks) {
+  if (!radioPartStuck) radioPartRuns();
   if (expanderChip.selectsConverter()) CHECK(!"the converter was left selected");
   for (uint32_t i = 0; i < ticks; i++) {
     fakeTicks++;
@@ -306,6 +308,10 @@ int main() {
 
   // A clamp that is not plugged in is a fault, and doesn't stop the motor
   play({{0, [] { p.clampOff = true; }}, {11000, [] { go(1); }}, {30000, [] { CHECK(p.in[0]); CHECK(value(kSensorFault) == 1); CHECK(value(kCurrent) == -999); }}});
+
+  // The radio part stands still while the motor runs: no stop order would be heard, so the motor stops
+  play({{11000, [] { CHECK(taken(go(1))); }}, {16000, [] { CHECK(control.permit()); radioPartStuck = true; }}, {61000, [] { CHECK(control.permit()); }},
+        {78000, [] { CHECK(!control.permit()); radioPartStuck = false; p = Panel(); }}, {79000, [] {}}});
 
   // A weak battery matters only without the 24 V
   fakePower.USBREGSTATUS = 0;
