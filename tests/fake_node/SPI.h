@@ -44,6 +44,7 @@ struct FakeConverter {
 };
 extern FakeConverter converterChip;
 extern uint8_t fakeLevel[8];
+void afterByte();  // the test looks at the expander's pins
 struct FakeSpi {
   void beginTransaction(SPISettings) {}
   uint8_t transfer(uint8_t v) {
@@ -52,6 +53,7 @@ struct FakeSpi {
     if (fakeLevel[D6] == LOW) {
       const uint8_t out = expanderChip.exchange(v);
       if (!converter && expanderChip.selectsConverter()) converterChip.bits = 0;
+      afterByte();
       return out;
     }
     return converter && converterChip.there ? converterChip.exchange(v) : 0xFF;

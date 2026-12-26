@@ -46,7 +46,10 @@ class Expander {
     uint8_t pullUps[] = {0x40, 0x0C, 0x00, 0x00};
     uint8_t check[] = {0x41, 0x00, 0, 0};
     uint8_t read[] = {0x41, 0x13, 0};
-    if (!transfer(outputs, sizeof(outputs))) return false;
+    uint8_t mode[] = {0x40, 0x0A, 0x00}, notInverted[] = {0x40, 0x02, 0x00, 0x00};
+    if (!transfer(mode, sizeof(mode))) return false;
+    transfer(outputs, sizeof(outputs));
+    transfer(notInverted, sizeof(notInverted));
     transfer(directions, sizeof(directions));
     transfer(pullUps, sizeof(pullUps));
     transfer(check, sizeof(check));

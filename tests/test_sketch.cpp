@@ -27,6 +27,8 @@ struct Panel {
   double amps = 8;
   int late[2] = {};               // a contactor's coil has been on or off for so long, in milliseconds
   int k4 = 0, k3 = 0, k6[2] = {};
+  bool wireOff = false;           // the 24 V wire to all contacts is loose. The unit itself has its supply
+  bool coilContactStuck = false;  // the end switches' contacts in the coil circuits don't open
   bool radioBusy = false, clampOff = false, receiver = true;
   double charge = 0;
   uint8_t lastPermit = 0;
@@ -43,7 +45,7 @@ int16_t fakeClamp() {
   return int16_t((1.65 + volts) * 4096 / 3.6);
 }
 int16_t fakeInput(int which) {
-  const bool volts = fakePower.USBREGSTATUS;  // the 24 V
+  const bool volts = fakePower.USBREGSTATUS && !p.wireOff;  // the 24 V
   const bool closed = which == 0 ? p.in[1] && !p.auxOpen[1] : which < 3 && p.k6[which - 1] > 0;
   return which == 3 ? 2048 : volts && closed ? 90 : 4090;
 }
@@ -56,9 +58,19 @@ void digitalWrite(uint8_t pin, uint8_t level) {
   fakeLevel[pin] = level;
 }
 
+// No start relay may be switched on for a moment while the expander is being written
+bool wasOut[2] = {};
+void afterByte() {
+  const bool out[2] = {expanderChip.pinB(4), expanderChip.pinA(1)};
+  for (int w = 0; w < 2; w++) {
+    if (out[w] && !wasOut[w]) CHECK(drive.wanted() == (w ? motor::Way::kBackward : motor::Way::kForward));
+    wasOut[w] = out[w];
+  }
+}
+
 // One tick of the wiring in docs/wiring_diagram.pdf
 void wiring() {
-  const bool volts = fakePower.USBREGSTATUS;
+  const bool volts = fakePower.USBREGSTATUS && !p.wireOff;  // the relays hang on the same wire
   p.charge *= 1 - 1 / 480.0;
   const bool k1 = p.charge > 0.4 && volts;
   const bool out[2] = {expanderChip.pinB(4), expanderChip.pinA(1)};
@@ -72,7 +84,7 @@ void wiring() {
   for (int w = 0; w < 2; w++) {
     const bool k = p.startStuck[w] || (out[w] && volts && !p.startWireOff[w]);
     const bool y = (x && (p.in[w] || p.green[w])) || (before && p.remote && k1 && k);
-    coil[w] = y && !p.in[!w] && endSwitchClosed(w);
+    coil[w] = y && !p.in[!w] && (p.coilContactStuck || endSwitchClosed(w));
   }
   if (coil[0] && coil[1]) coil[1] = false;  // the mechanical interlock: one of them wins
   for (int w = 0; w < 2; w++) {
@@ -97,6 +109,7 @@ std::vector<Step> plan;
 size_t nextStep = 0;
 uint32_t begunAt = 0;
 void vTaskDelay(uint32_t ticks) {
+  if (expanderChip.selectsConverter()) CHECK(!"the converter was left selected");
   for (uint32_t i = 0; i < ticks; i++) {
     fakeTicks++;
     wiring();
@@ -247,6 +260,31 @@ int main() {
   // Local belongs to the people there. The pause counts from their last run too
   play({{100, [] { p.remote = false; p.green[1] = true; }}, {12000, [] { p.green[1] = false; CHECK(p.in[1]); CHECK(value(kDirection) == -1); CHECK(value(kNotObeyed) == 0); CHECK(go(1).why == kNotOnRemote); p.redButton = true; }},
         {13000, [] { p.redButton = false; p.remote = true; }}, {18000, [] { CHECK(!running()); CHECK(go(1).why == kBeforeReversing); }}, {23500, [] { CHECK(taken(go(1))); }}});
+  // Started and stopped there while the unit looks on: no fault
+  play({{100, [] { p.remote = false; }}, {3000, [] { p.green[0] = true; }}, {3200, [] { p.green[0] = false; }}, {3400, [] { CHECK(p.in[0]); CHECK(value(kNotObeyed) == 0); }},
+        {5000, [] { CHECK(p.in[0]); CHECK(value(kNotObeyed) == 0); p.redButton = true; }},
+        {5500, [] { p.redButton = false; p.remote = true; }}, {17000, [] { CHECK(!running()); CHECK(value(kNotObeyed) == 0); CHECK(taken(go(1))); }}, {18000, [] { CHECK(p.in[0]); }}});
+
+  // The 24 V wire to the contacts is loose for a while. That is not somebody who turned the selector
+  play({{11000, [] { go(1); }}, {14000, [] { p.redButton = true; }}, {14300, [] { p.redButton = false; }}, {18000, [] { CHECK(go(1).why == kStoppedHere); p.wireOff = true; }},
+        {21000, [] { p.wireOff = false; }}, {40000, [] { CHECK(go(1).why == kStoppedHere); CHECK(!running()); p.remote = false; }}, {42000, [] { p.remote = true; }}, {43000, [] { CHECK(taken(go(1))); }}, {44000, [] { CHECK(p.in[0]); }}});
+  // For a moment only, while the motor runs: it stops, stays off, and nobody is told of a fault
+  for (uint32_t ms : {20, 30, 50, 100, 300, 1000})
+    play({{11000, [] { go(1); }}, {14000, [] { p.wireOff = true; }}, {14000 + ms, [] { p.wireOff = false; }}, {17000, [ms] { CHECK(ms < 40 || !running()); if (!running()) CHECK(value(kNotObeyed) == 0); CHECK(!control.permit() || running()); }}});
+
+  // The expander stops answering: off, and a fault. It answers again: still off, and no false alarm
+  for (uint32_t ms : {300, 5000})
+    play({{11000, [] { go(1); }}, {14000, [] { expanderChip.broken = true; }}, {14290, [] { CHECK(value(kSensorFault) == 1); CHECK(!control.permit()); }}, {14000 + ms, [] { expanderChip.broken = false; }},
+          {30000, [] { CHECK(!running()); CHECK(value(kSensorFault) == 0); CHECK(value(kNotObeyed) == 0); CHECK(taken(go(1))); }}, {31000, [] { CHECK(p.in[0]); }}});
+
+  // The end switch's contact in the coil circuit sticks: the other contact tells the unit, and the unit stops it
+  play({{100, [] { p.coilContactStuck = true; p.place = 95; }}, {11000, [] { go(1); }}, {18000, [] { CHECK(!running()); CHECK(p.place < 102); CHECK(value(kAtEnd) == 1); }}});
+
+  // The unit starts anew while a contactor is still in: no false alarm, and no order
+  p.in[0] = true;
+  p.charge = 0.9;
+  play({{5000, [] { CHECK(!running()); CHECK(value(kNotObeyed) == 0); CHECK(p.starts == 0); }}});
+
   // On Local both orders do nothing, even with both start relays stuck
   play({{100, [] { p.remote = false; p.startStuck[0] = p.startStuck[1] = true; }}, {12000, [] { CHECK(go(1).why == kNotOnRemote); }}, {13000, [] { CHECK(!running()); }}});
 

@@ -115,7 +115,7 @@ class Reversing {
     if (!in.power) {
       stood_ = false;
     } else if (!in.contact) {
-      stood_ = true;
+      stood_ = in.remote;
     } else {
       if (stood_ && !permit() && in.remote) fail(in, now);
       stood_ = false;
